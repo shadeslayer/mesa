@@ -254,6 +254,16 @@ emit_system_values_block(nir_to_brw_state &ntb, nir_block *block)
             *reg = emit_sampleid_setup(ntb);
          break;
 
+      case nir_intrinsic_load_coverage_mask: {
+         assert(s.stage == MESA_SHADER_FRAGMENT);
+         const brw_builder &bld = ntb.bld;
+         reg = &ntb.system_values[SYSTEM_VALUE_SAMPLE_MASK_IN];
+         if (reg->file == BAD_FILE)
+            *reg = brw_fetch_payload_reg(bld, s.fs_payload().sample_mask_in_reg, BRW_TYPE_UD);
+         break;
+
+      }
+
       case nir_intrinsic_load_sample_mask_in:
          assert(s.stage == MESA_SHADER_FRAGMENT);
          reg = &ntb.system_values[SYSTEM_VALUE_SAMPLE_MASK_IN];
@@ -4239,7 +4249,8 @@ brw_from_nir_emit_fs_intrinsic(nir_to_brw_state &ntb,
    case nir_intrinsic_load_helper_invocation:
    case nir_intrinsic_load_sample_mask_in:
    case nir_intrinsic_load_sample_id:
-   case nir_intrinsic_load_frag_shading_rate: {
+   case nir_intrinsic_load_frag_shading_rate:
+   case nir_intrinsic_load_coverage_mask: {
       gl_system_value sv = nir_system_value_from_intrinsic(instr->intrinsic);
       brw_reg val = ntb.system_values[sv];
       assert(val.file != BAD_FILE);

@@ -1765,7 +1765,7 @@ is_instr_between(nir_instr *start, nir_instr *end, nir_instr *between)
  */
 void
 nir_def_rewrite_uses_after_instr(nir_def *def, nir_def *new_ssa,
-                           nir_instr *after_me)
+                                 nir_instr *after_me)
 {
    if (def == new_ssa)
       return;
@@ -2737,6 +2737,8 @@ nir_system_value_from_intrinsic(nir_intrinsic_op intrin)
       return SYSTEM_VALUE_WARP_ID_ARM;
    case nir_intrinsic_load_warp_max_id_arm:
       return SYSTEM_VALUE_WARP_MAX_ID_ARM;
+   case nir_intrinsic_load_coverage_mask:
+      return SYSTEM_VALUE_SAMPLE_MASK_IN;
    default:
       UNREACHABLE("intrinsic doesn't produce a system value");
    }

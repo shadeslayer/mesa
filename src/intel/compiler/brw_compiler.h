@@ -390,6 +390,10 @@ struct brw_wm_prog_key {
    /* Whether the shader is dispatch with a preceeding mesh shader */
    enum intel_sometimes mesh_input:2;
 
+   enum intel_sometimes conservative_rast:2;
+
+   enum intel_sometimes conservative_rast_under:2;
+
    /* Is provoking vertex last? */
    enum intel_sometimes provoking_vertex_last:2;
 
@@ -398,6 +402,8 @@ struct brw_wm_prog_key {
    bool coarse_pixel:1;
    bool null_push_constant_tbimr_workaround:1;
    bool api_sample_shading:1;
+
+   uint64_t padding:60;
 };
 
 static inline bool
@@ -409,7 +415,9 @@ brw_wm_prog_key_is_dynamic(const struct brw_wm_prog_key *key)
       key->alpha_to_coverage == INTEL_SOMETIMES ||
       key->persample_interp == INTEL_SOMETIMES ||
       key->multisample_fbo == INTEL_SOMETIMES ||
-      key->base.vue_layout == INTEL_VUE_LAYOUT_SEPARATE_MESH;
+      key->base.vue_layout == INTEL_VUE_LAYOUT_SEPARATE_MESH ||
+      key->conservative_rast == INTEL_SOMETIMES ||
+      key->conservative_rast_under == INTEL_SOMETIMES;
 }
 
 struct brw_cs_prog_key {
@@ -805,6 +813,11 @@ struct brw_wm_prog_data {
    unsigned per_primitive_remap_param;
 
    /**
+    * Shader executes in conservative rasterization underestimation mode.
+    */
+   enum intel_sometimes conservative_rast_under;
+
+   /**
     * Mask of which interpolation modes are required by the fragment shader.
     * Those interpolations are delivered as part of the thread payload. Used
     * in hardware setup on gfx6+.
@@ -860,7 +873,8 @@ brw_wm_prog_data_is_dynamic(const struct brw_wm_prog_data *prog_data)
        prog_data->provoking_vertex_last == INTEL_SOMETIMES) ||
       prog_data->alpha_to_coverage == INTEL_SOMETIMES ||
       prog_data->coarse_pixel_dispatch == INTEL_SOMETIMES ||
-      prog_data->persample_dispatch == INTEL_SOMETIMES;
+      prog_data->persample_dispatch == INTEL_SOMETIMES ||
+      prog_data->conservative_rast_under == INTEL_SOMETIMES;
 }
 
 #ifdef GFX_VERx10

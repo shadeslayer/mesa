@@ -62,6 +62,12 @@ enum intel_msaa_flags {
    /** True if we need to apply Wa_18019110168 remapping */
    INTEL_MSAA_FLAG_PER_PRIMITIVE_REMAPPING = (1 << 6),
 
+   /** True if conservative rasterization is enabled */
+   INTEL_MSAA_FLAG_CONSERVATIVE_RASTERIZATION = (1 << 7),
+
+   /** True if conservative rasterization underestimate is enabled */
+   INTEL_MSAA_FLAG_CONSERVATIVE_RASTERIZATION_UNDERESTIMATE = (1 << 8),
+
    /** True if this shader has been dispatched coarse
     *
     * This is intentionally chose to be bit 15 to correspond to the coarse bit

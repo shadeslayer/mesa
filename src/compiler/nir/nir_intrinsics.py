@@ -2403,6 +2403,9 @@ system_value("simd_width_intel", 1)
 # of the samples, not just the one for the current invocation.
 system_value("coverage_mask", 1)
 
+# The dynamic sample mask value in GL/VK APIs.
+system_value("sample_mask_intel", 1)
+
 # Load a relocatable 32-bit value
 intrinsic("load_reloc_const_intel", dest_comp=1, bit_sizes=[32],
           indices=[PARAM_IDX, BASE], flags=[CAN_ELIMINATE, CAN_REORDER])

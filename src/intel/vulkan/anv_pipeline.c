@@ -575,6 +575,17 @@ populate_wm_prog_key(struct anv_pipeline_stage *stage,
 
   key->null_push_constant_tbimr_workaround =
      device->info->needs_null_push_constant_tbimr_workaround;
+
+  key->conservative_rast =
+     (rs == NULL || BITSET_TEST(dynamic, MESA_VK_DYNAMIC_RS_CONSERVATIVE_MODE)) ?
+     INTEL_SOMETIMES :
+     (rs->conservative_mode != VK_CONSERVATIVE_RASTERIZATION_MODE_DISABLED_EXT ?
+      INTEL_ALWAYS : INTEL_NEVER);
+  key->conservative_rast_under =
+     (rs == NULL || BITSET_TEST(dynamic, MESA_VK_DYNAMIC_RS_CONSERVATIVE_MODE)) ?
+     INTEL_SOMETIMES :
+     (rs->conservative_mode == VK_CONSERVATIVE_RASTERIZATION_MODE_UNDERESTIMATE_EXT ?
+      INTEL_ALWAYS : INTEL_NEVER);
 }
 
 static void
@@ -963,6 +974,8 @@ anv_pipeline_lower_nir(struct anv_pipeline *pipeline,
                    .use_fragcoord_sysval = true,
                    .use_layer_id_sysval = true,
                });
+      NIR_PASS(_, nir, brw_nir_lower_fully_covered,
+               &stage->key.wm);
    }
 
    if (mesa_shader_stage_is_mesh(nir->info.stage)) {

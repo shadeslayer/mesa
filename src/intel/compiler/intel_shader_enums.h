@@ -13,6 +13,8 @@
 #include "compiler/shader_enums.h"
 #include "util/enum_operators.h"
 
+#include "vulkan/vulkan_core.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -461,6 +463,7 @@ struct intel_fs_params {
    uint32_t first_vue_slot;
    uint32_t primitive_id_index;
    bool per_primitive_remapping;
+   enum VkConservativeRasterizationModeEXT conservative_mode;
 };
 
 static inline enum intel_msaa_flags
@@ -505,6 +508,14 @@ intel_fs_msaa_flags(struct intel_fs_params params)
 
    if (params.per_primitive_remapping)
       fs_msaa_flags |= INTEL_MSAA_FLAG_PER_PRIMITIVE_REMAPPING;
+
+   if (params.conservative_mode !=
+       VK_CONSERVATIVE_RASTERIZATION_MODE_DISABLED_EXT)
+      fs_msaa_flags |= INTEL_MSAA_FLAG_CONSERVATIVE_RASTERIZATION;
+
+   if (params.conservative_mode ==
+       VK_CONSERVATIVE_RASTERIZATION_MODE_UNDERESTIMATE_EXT)
+      fs_msaa_flags |= INTEL_MSAA_FLAG_CONSERVATIVE_RASTERIZATION_UNDERESTIMATE;
 
    return fs_msaa_flags;
 }

@@ -1593,11 +1593,11 @@ get_properties(const struct anv_physical_device *pdevice,
       props->primitiveOverestimationSize = 1.0f / 512.0f;
       props->maxExtraPrimitiveOverestimationSize = 0.0f;
       props->extraPrimitiveOverestimationSizeGranularity = 0.0f;
-      props->primitiveUnderestimation = false;
+      props->primitiveUnderestimation = true;
       props->conservativePointAndLineRasterization = false;
       props->degenerateTrianglesRasterized = true;
       props->degenerateLinesRasterized = false;
-      props->fullyCoveredFragmentShaderInputVariable = false;
+      props->fullyCoveredFragmentShaderInputVariable = true;
       props->conservativeRasterizationPostDepthCoverage = true;
    }
 

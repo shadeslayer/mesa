@@ -1182,7 +1182,8 @@ emit_3dstate_ps_extra(struct anv_graphics_pipeline *pipeline,
       return;
    }
 
-   anv_pipeline_emit(pipeline, partial.ps_extra, GENX(3DSTATE_PS_EXTRA), ps) {
+   uint32_t ps_extra_dwords[GENX(3DSTATE_PS_EXTRA_length)];
+   anv_pipeline_emit_tmp(pipeline, ps_extra_dwords, GENX(3DSTATE_PS_EXTRA), ps) {
       ps.PixelShaderValid              = true;
 #if GFX_VER < 20
       ps.AttributeEnable               = wm_prog_data->num_varying_inputs > 0;
@@ -1210,6 +1211,8 @@ emit_3dstate_ps_extra(struct anv_graphics_pipeline *pipeline,
          wm_prog_data->uses_depth_w_coefficients;
 #endif
    }
+
+   anv_pipeline_emit_merge(pipeline, partial.ps_extra, ps_extra_dwords, GENX(3DSTATE_PS_EXTRA), ps);
 }
 
 static void

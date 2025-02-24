@@ -1061,6 +1061,7 @@ update_ps(struct anv_gfx_dynamic_state *hw_state,
 
 ALWAYS_INLINE static void
 update_ps_extra_wm(struct anv_gfx_dynamic_state *hw_state,
+                   const struct vk_dynamic_graphics_state *dyn,
                    const struct anv_cmd_graphics_state *gfx)
 {
    const struct brw_wm_prog_data *wm_prog_data = get_gfx_wm_prog_data(gfx);
@@ -1072,11 +1073,13 @@ update_ps_extra_wm(struct anv_gfx_dynamic_state *hw_state,
       brw_wm_prog_data_is_coarse(wm_prog_data, hw_state->fs_msaa_flags);
 
    uint32_t InputCoverageMaskState = ICMS_NONE;
-   assert(!wm_prog_data->inner_coverage); /* Not available in SPIR-V */
    if (!wm_prog_data->uses_sample_mask)
       InputCoverageMaskState = ICMS_NONE;
    else if (uses_coarse_pixel)
       InputCoverageMaskState  = ICMS_NORMAL;
+   else if (dyn->rs.conservative_mode ==
+            VK_CONSERVATIVE_RASTERIZATION_MODE_UNDERESTIMATE_EXT)
+      InputCoverageMaskState = ICMS_INNER_CONSERVATIVE;
    else if (wm_prog_data->post_depth_coverage)
       InputCoverageMaskState = ICMS_DEPTH_COVERAGE;
    else
@@ -2237,7 +2240,7 @@ cmd_buffer_flush_gfx_runtime_state(struct anv_gfx_dynamic_state *hw_state,
    if ((gfx->dirty & ANV_CMD_DIRTY_PS) ||
        BITSET_TEST(hw_state->pack_dirty, ANV_GFX_STATE_FS_MSAA_FLAGS)) {
       update_ps(hw_state, device, dyn, gfx);
-      update_ps_extra_wm(hw_state, gfx);
+      update_ps_extra_wm(hw_state, dyn, gfx);
    }
 
    if (gfx->dirty &

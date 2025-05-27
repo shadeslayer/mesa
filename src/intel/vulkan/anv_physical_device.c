@@ -802,7 +802,7 @@ get_features(const struct anv_physical_device *pdevice,
       .extendedDynamicState3ColorBlendEquation = true,
       .extendedDynamicState3SampleLocationsEnable = true,
       .extendedDynamicState3SampleMask = true,
-      .extendedDynamicState3ConservativeRasterizationMode = true,
+      .extendedDynamicState3ConservativeRasterizationMode = false,
       .extendedDynamicState3AlphaToCoverageEnable = true,
       .extendedDynamicState3RasterizationSamples = true,
 
@@ -1477,7 +1477,7 @@ get_properties(const struct anv_physical_device *pdevice,
       props->fragmentShadingRateWithShaderDepthStencilWrites = false;
       props->fragmentShadingRateWithSampleMask = true;
       props->fragmentShadingRateWithShaderSampleMask = false;
-      props->fragmentShadingRateWithConservativeRasterization = true;
+      props->fragmentShadingRateWithConservativeRasterization = false;
       props->fragmentShadingRateWithFragmentShaderInterlock = true;
       props->fragmentShadingRateWithCustomSampleLocations = true;
       props->fragmentShadingRateStrictMultiplyCombiner = true;
@@ -1598,7 +1598,8 @@ get_properties(const struct anv_physical_device *pdevice,
       props->degenerateTrianglesRasterized = true;
       props->degenerateLinesRasterized = false;
       props->fullyCoveredFragmentShaderInputVariable = true;
-      props->conservativeRasterizationPostDepthCoverage = true;
+      /* TODO: Figure out underestimate with post depth coverage test failures */
+      props->conservativeRasterizationPostDepthCoverage = false;
    }
 
    /* VK_EXT_custom_border_color */
